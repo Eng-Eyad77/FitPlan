@@ -3188,6 +3188,12 @@ abstract class AppLocalizations {
   /// **'This version is no longer supported. Update FitPlan from the App Store to continue.'**
   String get updateRequiredBody;
 
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:

@@ -1916,6 +1916,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This version is no longer supported. Update FitPlan from the App Store to continue.';
 
   @override
+  String get updateNow => 'Update now';
+
+  @override
   String get privacyPolicy => 'Privacy policy';
 
   @override

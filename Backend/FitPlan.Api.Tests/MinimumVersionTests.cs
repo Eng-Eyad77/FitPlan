@@ -20,13 +20,19 @@ public class MinimumVersionTests
     {
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
             .UseEnvironment(ApiFixture.TestEnvironment)
-            .UseSetting("App:MinimumVersion", "1.2.0"));
+            .UseSetting("App:MinimumVersion", "1.2.0")
+            .UseSetting("App:StoreUrl", "https://apps.apple.com/app/id1"));
         using var request = new HttpRequestMessage(HttpMethod.Get, "/health/live");
         if (appVersion is not null) request.Headers.Add("X-App-Version", appVersion);
 
         var response = await factory.CreateClient().SendAsync(request);
 
         Assert.Equal(mustUpdate ? HttpStatusCode.UpgradeRequired : HttpStatusCode.OK, response.StatusCode);
-        if (mustUpdate) Assert.Contains("\"errorCode\":\"UpdateRequired\"", await response.Content.ReadAsStringAsync());
+        if (mustUpdate)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            Assert.Contains("\"errorCode\":\"UpdateRequired\"", body);
+            Assert.Contains("\"storeUrl\":\"https://apps.apple.com/app/id1\"", body);
+        }
     }
 }

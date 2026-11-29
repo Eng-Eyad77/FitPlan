@@ -1372,6 +1372,7 @@
   "reportTooMany": "You've sent a lot in a short time. Try again a little later.",
   "updateRequiredTitle": "Update FitPlan",
   "updateRequiredBody": "This version is no longer supported. Update FitPlan from the App Store to continue.",
+  "updateNow": "Update now",
   "privacyPolicy": "Privacy policy",
   "suggestIdea": "Share a suggestion",
   "suggestIntro": "Have an idea that would make FitPlan better? We read every suggestion.",

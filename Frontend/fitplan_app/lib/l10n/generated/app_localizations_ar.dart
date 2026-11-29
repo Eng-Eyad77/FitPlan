@@ -1931,6 +1931,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الإصدار لم يعد مدعوماً. حدّث FitPlan من App Store لتكمل.';
 
   @override
+  String get updateNow => 'حدّث الآن';
+
+  @override
   String get privacyPolicy => 'سياسة الخصوصية';
 
   @override
