@@ -27,7 +27,14 @@ class UpdateRequired extends Notifier<bool> {
   @override
   bool build() => false;
 
-  void markRequired() => state = true;
+  /// The App Store page the server sent with the 426, for the update button. Null until the app is published.
+  String? storeUrl;
+
+  void markRequired(Object? body) {
+    final url = body is Map ? body['storeUrl'] : null;
+    storeUrl = url is String && url.startsWith('https://') ? url : null;
+    state = true;
+  }
 }
 
 Dio _createDio(Ref ref, {required bool withSession}) {
@@ -57,7 +64,7 @@ Dio _createDio(Ref ref, {required bool withSession}) {
         handler.next(options);
       },
       onError: (error, handler) async {
-        if (error.response?.statusCode == 426) ref.read(updateRequiredProvider.notifier).markRequired();
+        if (error.response?.statusCode == 426) ref.read(updateRequiredProvider.notifier).markRequired(error.response?.data);
         final options = error.requestOptions;
         final sentToken = options.extra[_sentToken];
 
