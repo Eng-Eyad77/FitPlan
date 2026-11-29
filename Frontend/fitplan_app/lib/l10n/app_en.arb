@@ -1370,6 +1370,7 @@
   "send": "Send",
   "reportSent": "We got your report. Thank you 🙏",
   "reportTooMany": "You've sent a lot in a short time. Try again a little later.",
+  "privacyPolicy": "Privacy policy",
   "suggestIdea": "Share a suggestion",
   "suggestIntro": "Have an idea that would make FitPlan better? We read every suggestion.",
   "suggestHint": "Write your idea and how it would help you.",
