@@ -21,6 +21,8 @@ Both databases use the free offer. **A database restored from a backup is never 
 | Point-in-time restore of `FitPlanDb-dev` to Basic | 2026-11-16 | 28 minutes 5 seconds for 22 MB. The new database was Basic, not free. Schema fingerprint and row counts of every table matched Dev. Deleted after about 12 minutes. |
 | Export of `FitPlanDb-dev` to a `.bacpac` | 2026-11-16 | 79 seconds, 6 KB file. Dev holds one user and no exercises, so this proves the steps, not the time for real data. |
 | Import of that file into local SQL Server Express | 2026-11-16 | 58 seconds. Schema fingerprint and row counts of every table matched Dev. |
+| Export of `FitPlanDb` (Production) to a `.bacpac`, before the launch upgrade | 2026-11-26 | 1 minute 42 seconds, 201 KB file, from a paused database. Imported into local SQL Server Express in 21 seconds; every table and the migration history (5 entries) came back. |
+| Profile pictures of `fitplan-api-eyad`: zip | 2026-11-26 | 1 file in a 106 KB zip. Not restored, since nothing was lost. |
 | Profile pictures of `fitplan-api-dev`: zip, delete, restore | 2026-11-19 | 1 file (180 bytes) in a 332-byte zip. After the file was deleted, the API answered `PictureNotFound`. After the restore, it served the picture again, byte for byte the same. |
 
 ## Restore a database to a point in time

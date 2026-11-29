@@ -3176,6 +3176,12 @@ abstract class AppLocalizations {
   /// **'You\'ve sent a lot in a short time. Try again a little later.'**
   String get reportTooMany;
 
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
   /// No description provided for @suggestIdea.
   ///
   /// In en, this message translates to:

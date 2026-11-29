@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/router.dart';
 import '../../../core/network/api_exception.dart';
@@ -69,6 +70,13 @@ class _ProfileBody extends ConsumerWidget {
               _LinkRow(label: l10n.reportProblem, onTap: () => context.push(Routes.report)),
               const Divider(height: AppSpacing.xxl),
               _LinkRow(label: l10n.suggestIdea, onTap: () => context.push(Routes.suggest)),
+              const Divider(height: AppSpacing.xxl),
+              _LinkRow(
+                label: l10n.privacyPolicy,
+                onTap: () => launchUrl(
+                  Uri.parse('https://fitplan-app.com/privacy${Localizations.localeOf(context).languageCode == 'ar' ? '#ar' : ''}'),
+                ),
+              ),
             ],
           ),
         ),

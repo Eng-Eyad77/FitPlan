@@ -1909,6 +1909,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve sent a lot in a short time. Try again a little later.';
 
   @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
   String get suggestIdea => 'Share a suggestion';
 
   @override
