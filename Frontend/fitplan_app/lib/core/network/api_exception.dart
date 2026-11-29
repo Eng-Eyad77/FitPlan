@@ -58,6 +58,7 @@ class ApiException implements Exception {
         'NoExerciseHistory' => l10n.errNoExerciseHistory,
         'BodyWeightEntryNotFound' => l10n.errBodyWeightEntryNotFound,
         'TooManyRequests' => l10n.errTooManyRequests,
+        'UpdateRequired' => l10n.updateRequiredBody,
         timeout => l10n.errTimeout,
         networkError => l10n.errNetwork,
         serverUnavailable || databaseUnavailable => l10n.errServerStarting,

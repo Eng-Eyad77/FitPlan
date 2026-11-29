@@ -28,7 +28,7 @@ workflows:
       - name: Add Arabic to the Xcode project
         script: ruby ios/scripts/add_arabic.rb
       - name: Build the app without signing (Sideloadly signs it with your Apple ID)
-        script: flutter build ios --release --no-codesign --dart-define=API_BASE_URL=$API_BASE_URL
+        script: flutter build ios --release --no-codesign --dart-define=API_BASE_URL=$API_BASE_URL --dart-define=SENTRY_DSN="$SENTRY_DSN"
       - name: Package as .ipa
         script: |
           mkdir -p build/ios/ipa/Payload

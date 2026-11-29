@@ -1924,6 +1924,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportTooMany => 'أرسلت كثير في وقت قصير. جرّب بعد شوي.';
 
   @override
+  String get updateRequiredTitle => 'حدّث FitPlan';
+
+  @override
+  String get updateRequiredBody =>
+      'هذا الإصدار لم يعد مدعوماً. حدّث FitPlan من App Store لتكمل.';
+
+  @override
   String get privacyPolicy => 'سياسة الخصوصية';
 
   @override

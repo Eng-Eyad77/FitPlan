@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/network/api_client.dart';
 import '../features/exercises/data/exercises_repository.dart';
 import '../features/history/application/history_controller.dart';
 import '../features/plans/application/plans_controller.dart';
@@ -65,6 +66,7 @@ class _FitPlanAppState extends ConsumerState<FitPlanApp> with WidgetsBindingObse
       WidgetsBinding.instance.platformDispatcher.locale,
     );
     useStrings(locale);
+    final mustUpdate = ref.watch(updateRequiredProvider);
 
     return MaterialApp.router(
       title: 'FitPlan',
@@ -82,7 +84,7 @@ class _FitPlanAppState extends ConsumerState<FitPlanApp> with WidgetsBindingObse
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => _RebuildOnLanguage(
         locale: locale,
-        child: DismissKeyboard(child: child ?? const SizedBox.shrink()),
+        child: mustUpdate ? const _UpdateRequiredScreen() : DismissKeyboard(child: child ?? const SizedBox.shrink()),
       ),
     );
   }
@@ -135,6 +137,36 @@ class DismissKeyboard extends StatelessWidget {
       behavior: HitTestBehavior.translucent,
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: child,
+    );
+  }
+}
+
+/// Shown instead of every screen once the server says this version is too old (F-16).
+// shortcut: no App Store button yet, the app has no store ID; add a link once it is published
+class _UpdateRequiredScreen extends StatelessWidget {
+  const _UpdateRequiredScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xxl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.system_update_rounded, size: 64, color: theme.colorScheme.primary),
+                const SizedBox(height: AppSpacing.xl),
+                Text(l10n.updateRequiredTitle, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
+                const SizedBox(height: AppSpacing.md),
+                Text(l10n.updateRequiredBody, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

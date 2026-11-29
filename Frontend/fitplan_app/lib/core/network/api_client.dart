@@ -19,6 +19,17 @@ final dioProvider = Provider<Dio>((ref) => _createDio(ref, withSession: true));
 /// session) is an answer for the caller, never a reason to renew or log out by itself.
 final authDioProvider = Provider<Dio>((ref) => _createDio(ref, withSession: false));
 
+/// True once the server answered 426: this app version is too old (F-16). The app then shows only
+/// the update screen.
+final updateRequiredProvider = NotifierProvider<UpdateRequired, bool>(UpdateRequired.new);
+
+class UpdateRequired extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void markRequired() => state = true;
+}
+
 Dio _createDio(Ref ref, {required bool withSession}) {
   late final Dio dio;
   dio = Dio(
@@ -28,7 +39,7 @@ Dio _createDio(Ref ref, {required bool withSession}) {
       // longer than the API waits for a waking database (up to 60 s, then about 20 s of retries), so it
       // ends in an answer instead of a timeout
       receiveTimeout: receiveTimeout,
-      headers: {'Accept': 'application/json'},
+      headers: {'Accept': 'application/json', 'X-App-Version': Env.appVersion},
     ),
   );
 
@@ -46,6 +57,7 @@ Dio _createDio(Ref ref, {required bool withSession}) {
         handler.next(options);
       },
       onError: (error, handler) async {
+        if (error.response?.statusCode == 426) ref.read(updateRequiredProvider.notifier).markRequired();
         final options = error.requestOptions;
         final sentToken = options.extra[_sentToken];
 
