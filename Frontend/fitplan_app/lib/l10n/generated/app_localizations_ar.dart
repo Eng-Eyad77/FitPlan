@@ -1924,6 +1924,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportTooMany => 'أرسلت كثير في وقت قصير. جرّب بعد شوي.';
 
   @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
   String get suggestIdea => 'شاركنا اقتراحك';
 
   @override
