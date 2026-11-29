@@ -10,6 +10,12 @@ abstract final class Env {
   /// Sent with problem reports. Must match `version:` in pubspec.yaml (a test checks it).
   static const appVersion = '1.0.0';
 
+  /// Where crash reports go (F-15). Empty in local and test runs, so nothing is sent.
+  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
+  /// The Dev API, where a test crash may be triggered.
+  static bool get isDevServer => _apiBaseUrlOverride.contains('fitplan-api-dev.');
+
   static const _apiBaseUrlOverride = String.fromEnvironment('API_BASE_URL');
 
   static String get apiBaseUrl {

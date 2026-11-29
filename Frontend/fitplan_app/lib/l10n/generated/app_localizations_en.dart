@@ -1909,6 +1909,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve sent a lot in a short time. Try again a little later.';
 
   @override
+  String get updateRequiredTitle => 'Update FitPlan';
+
+  @override
+  String get updateRequiredBody =>
+      'This version is no longer supported. Update FitPlan from the App Store to continue.';
+
+  @override
   String get privacyPolicy => 'Privacy policy';
 
   @override
