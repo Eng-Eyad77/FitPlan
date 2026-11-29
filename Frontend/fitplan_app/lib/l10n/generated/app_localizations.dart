@@ -3176,6 +3176,18 @@ abstract class AppLocalizations {
   /// **'You\'ve sent a lot in a short time. Try again a little later.'**
   String get reportTooMany;
 
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update FitPlan'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is no longer supported. Update FitPlan from the App Store to continue.'**
+  String get updateRequiredBody;
+
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:

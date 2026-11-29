@@ -1,4 +1,4 @@
-
+using Microsoft.AspNetCore.Mvc;
 
 namespace FitPlan.Api.Extensions;
 
@@ -33,6 +33,32 @@ public static class ApplicationBuilderExtensions
                     (allowLocalhost && Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.IsLoopback))
                 .AllowAnyHeader()
                 .AllowAnyMethod());
+        }
+
+        // F-16: a phone app older than App:MinimumVersion gets 426 and shows "update the app" instead of
+        // breaking on a changed API. Calls without X-App-Version (admin, scripts) are never blocked.
+        if (Version.TryParse(app.Configuration["App:MinimumVersion"], out var minimumVersion))
+        {
+            app.Use(async (context, next) =>
+            {
+                if (Version.TryParse(context.Request.Headers["X-App-Version"].ToString(), out var appVersion)
+                    && appVersion < minimumVersion)
+                {
+                    context.Response.StatusCode = StatusCodes.Status426UpgradeRequired;
+                    await context.RequestServices.GetRequiredService<IProblemDetailsService>().TryWriteAsync(new ProblemDetailsContext
+                    {
+                        HttpContext = context,
+                        ProblemDetails = new ProblemDetails
+                        {
+                            Status = StatusCodes.Status426UpgradeRequired,
+                            Title = "This version of FitPlan is no longer supported. Update the app.",
+                            Extensions = { ["errorCode"] = "UpdateRequired" }
+                        }
+                    });
+                    return;
+                }
+                await next();
+            });
         }
 
         app.UseHttpsRedirection();
