@@ -2,6 +2,7 @@ import 'package:fitplan_shared/fitplan_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/network/api_client.dart';
 import '../features/exercises/data/exercises_repository.dart';
@@ -142,13 +143,14 @@ class DismissKeyboard extends StatelessWidget {
 }
 
 /// Shown instead of every screen once the server says this version is too old (F-16).
-// shortcut: no App Store button yet, the app has no store ID; add a link once it is published
-class _UpdateRequiredScreen extends StatelessWidget {
+/// The button opens the store page the server sent (App:StoreUrl); without one there is no button.
+class _UpdateRequiredScreen extends ConsumerWidget {
   const _UpdateRequiredScreen();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final storeUrl = ref.watch(updateRequiredProvider.notifier).storeUrl;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -162,6 +164,13 @@ class _UpdateRequiredScreen extends StatelessWidget {
                 Text(l10n.updateRequiredTitle, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
                 const SizedBox(height: AppSpacing.md),
                 Text(l10n.updateRequiredBody, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+                if (storeUrl != null) ...[
+                  const SizedBox(height: AppSpacing.xxl),
+                  FilledButton(
+                    onPressed: () => launchUrl(Uri.parse(storeUrl), mode: LaunchMode.externalApplication),
+                    child: Text(l10n.updateNow),
+                  ),
+                ],
               ],
             ),
           ),

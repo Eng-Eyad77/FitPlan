@@ -514,6 +514,7 @@
   "reportTooMany": "أرسلت كثير في وقت قصير. جرّب بعد شوي.",
   "updateRequiredTitle": "حدّث FitPlan",
   "updateRequiredBody": "هذا الإصدار لم يعد مدعوماً. حدّث FitPlan من App Store لتكمل.",
+  "updateNow": "حدّث الآن",
   "privacyPolicy": "سياسة الخصوصية",
   "suggestIdea": "شاركنا اقتراحك",
   "suggestIntro": "عندك فكرة تخلّي FitPlan أحسن؟ نقرأ كل اقتراح.",

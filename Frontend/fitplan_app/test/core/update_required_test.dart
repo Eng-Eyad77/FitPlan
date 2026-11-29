@@ -14,7 +14,7 @@ class _Server implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<List<int>>? requestStream, Future<void>? cancelFuture) async {
     sentVersion = options.headers['X-App-Version'] as String?;
-    return ResponseBody.fromString('{"status":$status,"errorCode":"UpdateRequired","title":"old"}', status,
+    return ResponseBody.fromString('{"status":$status,"errorCode":"UpdateRequired","title":"old","storeUrl":"https://apps.apple.com/app/id1"}', status,
         headers: {Headers.contentTypeHeader: [Headers.jsonContentType]});
   }
 
@@ -39,8 +39,15 @@ void main() {
     expect(server.sentVersion, Env.appVersion);
   });
 
-  test('a 426 answer switches the app to the update screen', () async {
-    expect(await _mustUpdateAfter(426), isTrue);
+  test('a 426 answer switches the app to the update screen, with the store link', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final dio = container.read(authDioProvider)..httpClientAdapter = _Server(426);
+    try {
+      await dio.get<dynamic>('/anything');
+    } on DioException catch (_) {}
+    expect(container.read(updateRequiredProvider), isTrue);
+    expect(container.read(updateRequiredProvider.notifier).storeUrl, 'https://apps.apple.com/app/id1');
   });
 
   test('other errors leave the app as it is', () async {

@@ -39,6 +39,8 @@ public static class ApplicationBuilderExtensions
         // breaking on a changed API. Calls without X-App-Version (admin, scripts) are never blocked.
         if (Version.TryParse(app.Configuration["App:MinimumVersion"], out var minimumVersion))
         {
+            // the app's store page, for the update button; set once the app is published
+            var storeUrl = app.Configuration["App:StoreUrl"];
             app.Use(async (context, next) =>
             {
                 if (Version.TryParse(context.Request.Headers["X-App-Version"].ToString(), out var appVersion)
@@ -52,7 +54,7 @@ public static class ApplicationBuilderExtensions
                         {
                             Status = StatusCodes.Status426UpgradeRequired,
                             Title = "This version of FitPlan is no longer supported. Update the app.",
-                            Extensions = { ["errorCode"] = "UpdateRequired" }
+                            Extensions = { ["errorCode"] = "UpdateRequired", ["storeUrl"] = storeUrl }
                         }
                     });
                     return;
