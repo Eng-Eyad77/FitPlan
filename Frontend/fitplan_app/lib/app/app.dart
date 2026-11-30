@@ -143,14 +143,15 @@ class DismissKeyboard extends StatelessWidget {
 }
 
 /// Shown instead of every screen once the server says this version is too old (F-16).
-/// The button opens the store page the server sent (App:StoreUrl); without one there is no button.
+/// The button opens the store page (Google Play, or the App Store page the server sent); without one there is no button.
 class _UpdateRequiredScreen extends ConsumerWidget {
   const _UpdateRequiredScreen();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final storeUrl = ref.watch(updateRequiredProvider.notifier).storeUrl;
+    final update = ref.watch(updateRequiredProvider.notifier);
+    final storeUrl = update.storeUrl;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -163,7 +164,7 @@ class _UpdateRequiredScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.xl),
                 Text(l10n.updateRequiredTitle, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
                 const SizedBox(height: AppSpacing.md),
-                Text(l10n.updateRequiredBody, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+                Text(l10n.updateRequiredBody(update.storeName), style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
                 if (storeUrl != null) ...[
                   const SizedBox(height: AppSpacing.xxl),
                   FilledButton(

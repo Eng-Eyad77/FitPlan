@@ -1912,8 +1912,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateRequiredTitle => 'Update FitPlan';
 
   @override
-  String get updateRequiredBody =>
-      'This version is no longer supported. Update FitPlan from the App Store to continue.';
+  String updateRequiredBody(String store) {
+    return 'This version is no longer supported. Update FitPlan from $store to continue.';
+  }
 
   @override
   String get updateNow => 'Update now';

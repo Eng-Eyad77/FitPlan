@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../l10n/l10n.dart';
+import 'api_client.dart';
 
 /// Every failed API call becomes an [ApiException].
 ///
@@ -58,7 +59,7 @@ class ApiException implements Exception {
         'NoExerciseHistory' => l10n.errNoExerciseHistory,
         'BodyWeightEntryNotFound' => l10n.errBodyWeightEntryNotFound,
         'TooManyRequests' => l10n.errTooManyRequests,
-        'UpdateRequired' => l10n.updateRequiredBody,
+        'UpdateRequired' => l10n.updateRequiredBody(UpdateRequired.isAndroid ? 'Google Play' : 'App Store'),
         timeout => l10n.errTimeout,
         networkError => l10n.errNetwork,
         serverUnavailable || databaseUnavailable => l10n.errServerStarting,
