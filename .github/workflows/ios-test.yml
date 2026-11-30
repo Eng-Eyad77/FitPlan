@@ -9,6 +9,9 @@ on:
         description: API address the app talks to (Dev until the launch release, D17)
         default: https://fitplan-api-dev.azurewebsites.net
 
+permissions:
+  contents: read
+
 jobs:
   ios:
     runs-on: macos-latest
