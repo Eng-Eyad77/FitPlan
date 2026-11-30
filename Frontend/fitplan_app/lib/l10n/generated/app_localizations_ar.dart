@@ -1927,8 +1927,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateRequiredTitle => 'حدّث FitPlan';
 
   @override
-  String get updateRequiredBody =>
-      'هذا الإصدار لم يعد مدعوماً. حدّث FitPlan من App Store لتكمل.';
+  String updateRequiredBody(String store) {
+    return 'هذا الإصدار لم يعد مدعوماً. حدّث FitPlan من $store لتكمل.';
+  }
 
   @override
   String get updateNow => 'حدّث الآن';

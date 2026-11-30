@@ -513,7 +513,7 @@
   "reportSent": "وصلنا بلاغك، شكراً لك 🙏",
   "reportTooMany": "أرسلت كثير في وقت قصير. جرّب بعد شوي.",
   "updateRequiredTitle": "حدّث FitPlan",
-  "updateRequiredBody": "هذا الإصدار لم يعد مدعوماً. حدّث FitPlan من App Store لتكمل.",
+  "updateRequiredBody": "هذا الإصدار لم يعد مدعوماً. حدّث FitPlan من {store} لتكمل.",
   "updateNow": "حدّث الآن",
   "privacyPolicy": "سياسة الخصوصية",
   "suggestIdea": "شاركنا اقتراحك",

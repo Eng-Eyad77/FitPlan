@@ -39,7 +39,7 @@ public static class ApplicationBuilderExtensions
         // breaking on a changed API. Calls without X-App-Version (admin, scripts) are never blocked.
         if (Version.TryParse(app.Configuration["App:MinimumVersion"], out var minimumVersion))
         {
-            // the app's store page, for the update button; set once the app is published
+            // the App Store page, for the iPhone update button (Android uses its fixed Google Play address); set once published
             var storeUrl = app.Configuration["App:StoreUrl"];
             app.Use(async (context, next) =>
             {

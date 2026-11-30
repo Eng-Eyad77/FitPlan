@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/application/auth_controller.dart';
@@ -27,14 +28,22 @@ class UpdateRequired extends Notifier<bool> {
   @override
   bool build() => false;
 
-  /// The App Store page the server sent with the 426, for the update button. Null until the app is published.
+  /// The store page for the update button. Google Play's address is fixed by the app ID; the App Store's
+  /// comes from the server with the 426 (App:StoreUrl), and is null until the app is published there.
   String? storeUrl;
 
   void markRequired(Object? body) {
     final url = body is Map ? body['storeUrl'] : null;
-    storeUrl = url is String && url.startsWith('https://') ? url : null;
+    storeUrl = isAndroid
+        ? 'https://play.google.com/store/apps/details?id=com.fitplanapp.fitplan'
+        : (url is String && url.startsWith('https://') ? url : null);
     state = true;
   }
+
+  /// The store's name for the update text.
+  String get storeName => isAndroid ? 'Google Play' : 'App Store';
+
+  static bool get isAndroid => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 }
 
 Dio _createDio(Ref ref, {required bool withSession}) {
