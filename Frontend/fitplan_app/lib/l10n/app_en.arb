@@ -951,6 +951,9 @@
       }
     }
   },
+  "exactAlarmsTitle": "Rest alerts on time",
+  "exactAlarmsBody": "Android can delay the \"Rest is over\" alert by up to a minute. Allow FitPlan to use alarms and reminders so it rings exactly on time.",
+  "exactAlarmsAllow": "Allow",
   "notNow": "Not now",
   "addName": "Add {name}",
   "@addName": {
