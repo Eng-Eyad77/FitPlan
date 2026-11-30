@@ -2372,6 +2372,24 @@ abstract class AppLocalizations {
   /// **'Add {count} to plan'**
   String addCountToPlan(int count);
 
+  /// No description provided for @exactAlarmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest alerts on time'**
+  String get exactAlarmsTitle;
+
+  /// No description provided for @exactAlarmsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android can delay the \"Rest is over\" alert by up to a minute. Allow FitPlan to use alarms and reminders so it rings exactly on time.'**
+  String get exactAlarmsBody;
+
+  /// No description provided for @exactAlarmsAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get exactAlarmsAllow;
+
   /// No description provided for @notNow.
   ///
   /// In en, this message translates to:

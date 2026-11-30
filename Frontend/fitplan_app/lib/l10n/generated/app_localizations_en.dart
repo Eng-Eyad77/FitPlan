@@ -1417,6 +1417,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get exactAlarmsTitle => 'Rest alerts on time';
+
+  @override
+  String get exactAlarmsBody =>
+      'Android can delay the \"Rest is over\" alert by up to a minute. Allow FitPlan to use alarms and reminders so it rings exactly on time.';
+
+  @override
+  String get exactAlarmsAllow => 'Allow';
+
+  @override
   String get notNow => 'Not now';
 
   @override
