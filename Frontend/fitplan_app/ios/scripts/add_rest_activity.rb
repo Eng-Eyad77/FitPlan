@@ -64,7 +64,7 @@ end
 ext.build_configurations.each do |config|
   s = config.build_settings
   s['PRODUCT_NAME'] = name
-  s['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.fitplanapp.fitplan.RestActivity'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.fitplanapp.app.RestActivity'
   s['INFOPLIST_FILE'] = 'RestActivity/Info.plist'
   s['GENERATE_INFOPLIST_FILE'] = 'NO'
   s['SWIFT_VERSION'] = '5.0'
