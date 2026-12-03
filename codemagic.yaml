@@ -38,3 +38,53 @@ workflows:
       # one of these matches, depending on whether Codemagic resolves it from the working directory
       - build/ios/ipa/*.ipa
       - Frontend/fitplan_app/build/ios/ipa/*.ipa
+
+  # ios-release: the signed App Store build, uploaded to TestFlight. Start it by hand from main (D16).
+  # Needs in Codemagic: the "FitPlan ASC" API key (Developer Portal integration), an App Store
+  # distribution certificate and App Store profiles for com.fitplanapp.app and .RestActivity
+  # (Code signing identities), and SENTRY_DSN in the "fitplan_release" variable group.
+  ios-release:
+    name: App Store build (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: FitPlan ASC
+    environment:
+      flutter: stable
+      xcode: latest
+      groups:
+        - fitplan_release
+      vars:
+        API_BASE_URL: https://fitplan-api-eyad.azurewebsites.net
+        APP_STORE_APPLE_ID: 6842343249
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.fitplanapp.app
+    working_directory: Frontend/fitplan_app
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Add the rest Live Activity extension
+        script: |
+          gem list -i xcodeproj >/dev/null || gem install xcodeproj --no-document
+          ruby ios/scripts/add_rest_activity.rb
+      - name: Add Arabic to the Xcode project
+        script: ruby ios/scripts/add_arabic.rb
+      - name: Use the App Store profiles
+        script: xcode-project use-profiles
+      # build number = latest TestFlight build + 1, so every upload is accepted
+      - name: Build the signed .ipa
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          flutter build ipa --release \
+            --build-number=$((LATEST + 1)) \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --dart-define=API_BASE_URL=$API_BASE_URL \
+            --dart-define=SENTRY_DSN="$SENTRY_DSN"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - Frontend/fitplan_app/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
