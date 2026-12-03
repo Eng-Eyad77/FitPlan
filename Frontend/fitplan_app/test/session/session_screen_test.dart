@@ -16,6 +16,7 @@ import 'package:fitplan_app/features/session/application/session_drafts.dart';
 import 'package:fitplan_app/features/session/data/sessions_repository.dart';
 import 'package:fitplan_app/features/session/domain/workout_session.dart';
 import 'package:fitplan_app/features/session/presentation/session_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -130,6 +131,15 @@ class _FakeNotifier implements RestNotifier {
 
   @override
   Future<void> askPermission() async => asked++;
+
+  var askExact = false;
+  var openedExactSettings = 0;
+
+  @override
+  Future<bool> shouldAskExactAlarms() async => askExact;
+
+  @override
+  Future<void> openExactAlarmSettings() async => openedExactSettings++;
 
   @override
   Future<void> show(RestTimer timer) async => shown = timer;
@@ -335,6 +345,35 @@ void main() {
     await _settle(tester);
     final values = second.drafts.saved?['values'] as Map<String, dynamic>? ?? const {};
     expect(values.keys.where((k) => k.startsWith('alpha#1')), isEmpty);
+  });
+
+  testWidgets('Android: the first rest offers exact alarms once, and Allow opens the setting', (tester) async {
+    final setup = await _open(tester, _session([_ex('alpha', 1, targetSets: 3, restSeconds: 60)]));
+    setup.notifier.askExact = true;
+
+    await tester.tap(find.byTooltip('Log set 1'));
+    await _settle(tester);
+    expect(find.text('Rest alerts on time'), findsOneWidget);
+
+    await tester.tap(find.text('Allow'));
+    await _settle(tester);
+    expect(setup.notifier.openedExactSettings, 1);
+    expect(find.text('Rest alerts on time'), findsNothing);
+  });
+
+  testWidgets('no exact-alarm question when the notifier says not to ask (iPhone, or already asked)', (tester) async {
+    final setup = await _open(tester, _session([_ex('alpha', 1, targetSets: 3, restSeconds: 60)]));
+
+    await tester.tap(find.byTooltip('Log set 1'));
+    await _settle(tester);
+    expect(find.text('Rest alerts on time'), findsNothing);
+    expect(setup.notifier.openedExactSettings, 0);
+  });
+
+  test('iPhone never asks for exact alarms', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(await LocalRestNotifier(onTap: () {}).shouldAskExactAlarms(), isFalse);
   });
 
   testWidgets('9A: the rest notification is scheduled only while the app is hidden', (tester) async {

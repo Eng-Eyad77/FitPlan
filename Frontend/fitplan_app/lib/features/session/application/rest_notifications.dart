@@ -21,6 +21,13 @@ abstract class RestNotifier {
   /// Asks to show notifications. Asked once per app run, at the first rest, never at launch.
   Future<void> askPermission();
 
+  /// Android 14+ turns exact alarms off for new apps, so "Rest is over" can come up to a minute late.
+  /// True once, on Android only, when they are off and the user wasn't asked before.
+  Future<bool> shouldAskExactAlarms();
+
+  /// Opens the system's "Alarms & reminders" switch for this app.
+  Future<void> openExactAlarmSettings();
+
   /// Shows [timer] outside the app, replacing what was shown before.
   Future<void> show(RestTimer timer);
 
@@ -265,6 +272,30 @@ class LocalRestNotifier implements RestNotifier {
       await _plugin
           .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
           ?.requestPermissions(alert: true, sound: true);
+    } catch (_) {}
+  }
+
+  static const _exactAskedKey = 'fitplan.exactAlarmsAsked';
+
+  @override
+  Future<bool> shouldAskExactAlarms() async {
+    if (!_android || !await _init()) return false;
+    try {
+      final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (await android?.canScheduleExactNotifications() ?? true) return false;
+      const storage = FlutterSecureStorage();
+      if (await storage.read(key: _exactAskedKey) != null) return false;
+      await storage.write(key: _exactAskedKey, value: '1');
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> openExactAlarmSettings() async {
+    try {
+      await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestExactAlarmsPermission();
     } catch (_) {}
   }
 

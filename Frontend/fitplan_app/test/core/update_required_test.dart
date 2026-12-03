@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:fitplan_app/core/config/env.dart';
 import 'package:fitplan_app/core/network/api_client.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,6 +33,19 @@ Future<bool> _mustUpdateAfter(int status, {_Server? server}) async {
   return container.read(updateRequiredProvider);
 }
 
+Future<UpdateRequired> _afterUpdateRequired(TargetPlatform platform) async {
+  debugDefaultTargetPlatformOverride = platform;
+  addTearDown(() => debugDefaultTargetPlatformOverride = null);
+  final container = ProviderContainer();
+  addTearDown(container.dispose);
+  final dio = container.read(authDioProvider)..httpClientAdapter = _Server(426);
+  try {
+    await dio.get<dynamic>('/anything');
+  } on DioException catch (_) {}
+  expect(container.read(updateRequiredProvider), isTrue);
+  return container.read(updateRequiredProvider.notifier);
+}
+
 void main() {
   test('every request says which app version sent it', () async {
     final server = _Server(200);
@@ -39,15 +53,16 @@ void main() {
     expect(server.sentVersion, Env.appVersion);
   });
 
-  test('a 426 answer switches the app to the update screen, with the store link', () async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    final dio = container.read(authDioProvider)..httpClientAdapter = _Server(426);
-    try {
-      await dio.get<dynamic>('/anything');
-    } on DioException catch (_) {}
-    expect(container.read(updateRequiredProvider), isTrue);
-    expect(container.read(updateRequiredProvider.notifier).storeUrl, 'https://apps.apple.com/app/id1');
+  test('on iPhone, a 426 shows the App Store page the server sent', () async {
+    final update = await _afterUpdateRequired(TargetPlatform.iOS);
+    expect(update.storeUrl, 'https://apps.apple.com/app/id1');
+    expect(update.storeName, 'App Store');
+  });
+
+  test('on Android, a 426 shows the Google Play page', () async {
+    final update = await _afterUpdateRequired(TargetPlatform.android);
+    expect(update.storeUrl, 'https://play.google.com/store/apps/details?id=com.fitplanapp.fitplan');
+    expect(update.storeName, 'Google Play');
   });
 
   test('other errors leave the app as it is', () async {

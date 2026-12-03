@@ -1436,6 +1436,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get exactAlarmsTitle => 'تنبيه الراحة في وقته';
+
+  @override
+  String get exactAlarmsBody =>
+      'قد يؤخّر أندرويد تنبيه \"خلصت الراحة\" حتى دقيقة. اسمح لـ FitPlan باستخدام المنبهات والتذكيرات ليرن في وقته بالضبط.';
+
+  @override
+  String get exactAlarmsAllow => 'السماح';
+
+  @override
   String get notNow => 'مو الحين';
 
   @override
@@ -1927,8 +1937,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateRequiredTitle => 'حدّث FitPlan';
 
   @override
-  String get updateRequiredBody =>
-      'هذا الإصدار لم يعد مدعوماً. حدّث FitPlan من App Store لتكمل.';
+  String updateRequiredBody(String store) {
+    return 'هذا الإصدار لم يعد مدعوماً. حدّث FitPlan من $store لتكمل.';
+  }
 
   @override
   String get updateNow => 'حدّث الآن';

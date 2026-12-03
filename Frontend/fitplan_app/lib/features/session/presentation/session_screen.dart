@@ -10,6 +10,7 @@ import '../../../shared/widgets/feedback.dart';
 import '../../exercises/domain/exercise.dart';
 import '../../exercises/presentation/widgets/exercise_thumb.dart';
 import '../application/active_session_controller.dart';
+import '../application/rest_notifications.dart';
 import '../application/rest_timer.dart';
 import '../application/session_drafts.dart';
 import '../domain/workout_session.dart';
@@ -174,8 +175,26 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     context.pushReplacement(Routes.sessionSummary, extra: summary);
   }
 
+  /// On Android, once: the first rest offers to turn on exact alarms, so "Rest is over" isn't late.
+  Future<void> _askExactAlarms() async {
+    final notifier = ref.read(restNotifierProvider);
+    if (!await notifier.shouldAskExactAlarms() || !mounted) return;
+    final allow = await confirmAction(
+      context,
+      title: l10n.exactAlarmsTitle,
+      body: l10n.exactAlarmsBody,
+      confirmLabel: l10n.exactAlarmsAllow,
+      cancelLabel: l10n.notNow,
+      destructive: false,
+    );
+    if (allow) await notifier.openExactAlarmSettings();
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(restTimerProvider, (before, now) {
+      if (before == null && now != null) _askExactAlarms();
+    });
     final state = ref.watch(activeSessionControllerProvider);
     final session = state.value;
 

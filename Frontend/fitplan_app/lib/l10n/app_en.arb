@@ -951,6 +951,9 @@
       }
     }
   },
+  "exactAlarmsTitle": "Rest alerts on time",
+  "exactAlarmsBody": "Android can delay the \"Rest is over\" alert by up to a minute. Allow FitPlan to use alarms and reminders so it rings exactly on time.",
+  "exactAlarmsAllow": "Allow",
   "notNow": "Not now",
   "addName": "Add {name}",
   "@addName": {
@@ -1371,7 +1374,8 @@
   "reportSent": "We got your report. Thank you 🙏",
   "reportTooMany": "You've sent a lot in a short time. Try again a little later.",
   "updateRequiredTitle": "Update FitPlan",
-  "updateRequiredBody": "This version is no longer supported. Update FitPlan from the App Store to continue.",
+  "updateRequiredBody": "This version is no longer supported. Update FitPlan from {store} to continue.",
+  "@updateRequiredBody": {"placeholders": {"store": {"type": "String"}}},
   "updateNow": "Update now",
   "privacyPolicy": "Privacy policy",
   "suggestIdea": "Share a suggestion",
