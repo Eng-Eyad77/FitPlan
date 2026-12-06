@@ -87,4 +87,5 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # the upload reaches internal testers by itself; true also asks for external beta review
+        submit_to_testflight: false

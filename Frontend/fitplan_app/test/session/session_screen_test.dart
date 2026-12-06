@@ -684,6 +684,34 @@ void main() {
     expect(find.byTooltip('Close Alpha'), findsOneWidget);
   });
 
+  testWidgets('a set added before logging stays, with its typed weight, until it is logged', (tester) async {
+    final setup = await _open(tester, _session([_ex('alpha', 1, targetSets: 2), _ex('bravo', 2, targetSets: 2)]));
+
+    await tester.tap(find.text('Add set'));
+    await _settle(tester);
+    expect(find.byType(TextField), findsNWidgets(6));
+    await tester.enterText(find.byType(TextField).at(4), '15');
+
+    Future<void> log(int number) async {
+      await tester.tap(find.byTooltip('Log set $number'));
+      await _settle(tester);
+    }
+
+    await log(1);
+    expect(find.byType(TextField), findsNWidgets(4));
+    expect(find.text('15'), findsOneWidget);
+
+    // the target is reached, but the added set is still waiting
+    await log(2);
+    expect(find.byTooltip('Close Alpha'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(setup.container.read(restTimerProvider)?.upNext?.setNumber, 3);
+
+    await log(3);
+    expect(setup.sessions.addedSets.map((s) => s.kg), [null, null, 15]);
+    expect(find.byTooltip('Close Bravo'), findsOneWidget);
+  });
+
   testWidgets('without a rest set, the 90 s default is used; changing it is for this workout', (tester) async {
     final setup = await _open(tester, _session([_ex('alpha', 1, targetSets: 3)]));
 

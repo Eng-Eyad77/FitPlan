@@ -40,7 +40,7 @@ class SessionDraftsStore {
 final sessionDraftsStoreProvider =
     Provider<SessionDraftsStore>((ref) => SessionDraftsStore(const FlutterSecureStorage()));
 
-/// What the user typed into sets not logged yet, and the extra rows they asked for.
+/// What the user typed into sets not logged yet, and how many rows they asked for.
 /// Kept outside the cards, so closing a card (or leaving the screen) keeps the values,
 /// and saved on the phone, so closing the app keeps them too.
 class SessionDrafts {
@@ -48,7 +48,7 @@ class SessionDrafts {
 
   final SessionDraftsStore _store;
   final _values = <String, ({String kg, String reps})>{};
-  final _extraRows = <String, int>{};
+  final _rows = <String, int>{};
 
   /// Read back from the phone once per app run; after that, memory is the source.
   bool _restored = false;
@@ -74,17 +74,19 @@ class SessionDrafts {
     if (_values.remove(_key(sessionExerciseId, setNumber)) != null) _save();
   }
 
-  int extraRows(String sessionExerciseId) => _extraRows[sessionExerciseId] ?? 0;
+  /// Rows in total (logged and not) after "+ Add set", or 0 when it wasn't used. A total and not a
+  /// count of extras, so logging a set, here or from a notification, never takes a row away.
+  int rows(String sessionExerciseId) => _rows[sessionExerciseId] ?? 0;
 
-  void setExtraRows(String sessionExerciseId, int rows) {
-    rows <= 0 ? _extraRows.remove(sessionExerciseId) : _extraRows[sessionExerciseId] = rows;
+  void setRows(String sessionExerciseId, int rows) {
+    _rows[sessionExerciseId] = rows;
     _save();
   }
 
   /// When the workout is finished or discarded.
   void clear() {
     _values.clear();
-    _extraRows.clear();
+    _rows.clear();
     _save();
   }
 
@@ -103,22 +105,22 @@ class SessionDrafts {
         final v = value as Map<String, dynamic>;
         _values[key] = (kg: v['kg'] as String? ?? '', reps: v['reps'] as String? ?? '');
       }
-      final rows = saved['extraRows'] as Map<String, dynamic>? ?? const {};
+      final rows = saved['rows'] as Map<String, dynamic>? ?? const {};
       for (final MapEntry(:key, :value) in rows.entries) {
-        if (ids.contains(key) && value is int && value > 0) _extraRows.putIfAbsent(key, () => value);
+        if (ids.contains(key) && value is int && value > 0) _rows.putIfAbsent(key, () => value);
       }
     } catch (_) {
       // an unreadable save is ignored
     }
   }
 
-  Map<String, dynamic>? _toJson() => _values.isEmpty && _extraRows.isEmpty
+  Map<String, dynamic>? _toJson() => _values.isEmpty && _rows.isEmpty
       ? null
       : {
           'values': {
             for (final MapEntry(:key, :value) in _values.entries) key: {'kg': value.kg, 'reps': value.reps},
           },
-          'extraRows': {..._extraRows},
+          'rows': {..._rows},
         };
 
   Future<void> _save() async {
