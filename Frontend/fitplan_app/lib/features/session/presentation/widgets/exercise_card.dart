@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fitplan_shared/fitplan_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,7 +44,7 @@ class ExerciseCard extends ConsumerStatefulWidget {
   /// Closes the card. What was typed stays.
   final VoidCallback? onCollapse;
 
-  /// The last target set was just logged.
+  /// The last set was just logged: the target, plus any the user added.
   final VoidCallback? onCompleted;
 
   @override
@@ -53,10 +55,6 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
   SessionExercise get _exercise => widget.exercise;
 
   SessionDrafts get _drafts => ref.read(sessionDraftsProvider);
-
-  /// Extra empty rows the user asked for with "+ Add set" (kept while the card is closed).
-  int get _extraRows => _drafts.extraRows(_exercise.id);
-  set _extraRows(int rows) => _drafts.setExtraRows(_exercise.id, rows);
 
   ActiveSessionController get _controller => ref.read(activeSessionControllerProvider.notifier);
 
@@ -70,8 +68,8 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
 
   int get _draftCount {
     final logged = _exercise.sets.length;
-    final remaining = (_plannedRows - logged).clamp(0, SessionLimits.maxSetsPerExercise);
-    return (remaining + _extraRows).clamp(0, SessionLimits.maxSetsPerExercise - logged);
+    final rows = max(_plannedRows, _drafts.rows(_exercise.id));
+    return (rows - logged).clamp(0, SessionLimits.maxSetsPerExercise - logged);
   }
 
   SessionSet? _lastTime(int setNumber) =>
@@ -93,12 +91,15 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
 
   Future<bool> _logSet(int rowNumber, int reps, double? weightKg) async {
     final rest = Duration(seconds: _exercise.restOrDefault);
-    final target = _exercise.targetSets;
+    // sets added with "+ Add set" count too, so the card stays open until they are logged
+    final target = switch (_exercise.targetSets) {
+      final sets? => max(sets, _drafts.rows(_exercise.id)),
+      null => null,
+    };
     final before = _exercise.sets.length;
     try {
       await _controller.addSet(_exercise.id, reps: reps, weightKg: weightKg);
       _drafts.clearValue(_exercise.id, rowNumber);
-      if (_extraRows > 0 && mounted) setState(() => _extraRows--);
       // the next set, pre-filled with this one's values as its row is, so the notification can log it
       final next = NextSet(
         sessionId: ref.read(activeSessionControllerProvider).value?.id ?? '',
@@ -296,7 +297,7 @@ class _ExerciseCardState extends ConsumerState<ExerciseCard> {
             children: [
               if (canAddRow)
                 TextButton.icon(
-                  onPressed: () => setState(() => _extraRows++),
+                  onPressed: () => setState(() => _drafts.setRows(_exercise.id, logged.length + drafts + 1)),
                   icon: const Icon(Icons.add_rounded),
                   label: Text(l10n.addSet),
                 ),
