@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:fitplan_app/app/router.dart';
 import 'package:fitplan_app/core/storage/session_storage.dart';
 import 'package:fitplan_app/features/auth/domain/auth_session.dart';
 import 'package:fitplan_app/features/exercises/data/exercises_repository.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 // Phase 6 (3.2, 3.3): the library without a plan, adding from it, and hidden cardio.
 
@@ -72,6 +74,11 @@ class _NoSession extends SessionStorage {
 
 Future<_FakePlans> _open(WidgetTester tester, Widget home) async {
   final plans = _FakePlans();
+  final router = GoRouter(routes: [
+    GoRoute(path: '/', builder: (_, _) => home),
+    GoRoute(path: Routes.planDetail(':id'), builder: (_, state) => Scaffold(body: Text('plan ${state.pathParameters['id']}'))),
+  ]);
+  addTearDown(router.dispose);
   await tester.binding.setSurfaceSize(const Size(420, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(ProviderScope(
@@ -80,7 +87,7 @@ Future<_FakePlans> _open(WidgetTester tester, Widget home) async {
       plansRepositoryProvider.overrideWithValue(plans),
       sessionStorageProvider.overrideWithValue(_NoSession()),
     ],
-    child: MaterialApp(home: home),
+    child: MaterialApp.router(routerConfig: router),
   ));
   await tester.pumpAndSettle();
   return plans;
@@ -132,6 +139,39 @@ void main() {
     expect(plans.added.single, (planId: 'p2', exerciseId: 'ex2', sets: 3, reps: 10));
     expect(plans.created, isEmpty);
     expect(find.text('Added to Push day'), findsOneWidget);
+  });
+
+  testWidgets('"Open" on the added message works after leaving the library', (tester) async {
+    await _open(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const ExercisePickerScreen(browse: true)),
+            ),
+            child: const Text('library'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('library'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add squat to a plan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Push day'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add to plan'));
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(ExercisePickerScreen), findsNothing);
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('plan p2'), findsOneWidget);
   });
 
   testWidgets('a new plan can be created on the way', (tester) async {

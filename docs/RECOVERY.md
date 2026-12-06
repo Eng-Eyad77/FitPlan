@@ -12,7 +12,7 @@ Any action on Production in this file needs Eyad's approval first, step by step.
 | Database, long term | None in Azure. A manual export (below) is the only long-term copy. | As long as you keep the file |
 | Profile pictures (`/home/data/uploads`) | A manual zip download (below). Database backups don't include them. | As long as you keep the file |
 
-Both databases use the free offer. **A database restored from a backup is never free.** Microsoft doesn't allow the free offer on a restored or copied database, so every restore creates a paid database. Restore to Basic, the cheapest tier, unless the data is larger than 2 GB.
+Dev uses the free offer and Production is Basic (since 2026-12-05). **A database restored from a backup is never free.** Microsoft doesn't allow the free offer on a restored or copied database, so every restore creates a paid database. Restore to Basic, the cheapest tier, unless the data is larger than 2 GB.
 
 ## Tested results
 

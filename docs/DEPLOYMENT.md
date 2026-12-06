@@ -16,10 +16,10 @@ Subscription: Azure for Students. Region: UAE North.
 | App Service plan | `fitplan-plan-dev`, F1 Linux (free) | `fitplan-plan`, F1 Linux (free) |
 | Web app | `fitplan-api-dev`, .NET 10 | `fitplan-api-eyad`, .NET 10 |
 | SQL server | `fitplan-sql-eyad-dev`, Microsoft Entra authentication only | `fitplan-sql-eyad`, Microsoft Entra authentication only |
-| Database | `FitPlanDb-dev`, free offer | `FitPlanDb`, free offer |
+| Database | `FitPlanDb-dev`, free offer | `FitPlanDb`, Basic (5 DTU, 2 GB) since 2026-12-05 |
 | Deploy identity | `fitplan-gh-dev` | `fitplan-gh-prod` |
 
-Both databases are serverless and pause when idle or when the monthly free limit is used up.
+Dev is serverless and pauses when idle or when the monthly free limit is used up. Production moved to Basic (about $6.46 a month) before the App Store submission, so it never sleeps and has no monthly quota. Its limit is the 2 GB size.
 
 ## Settings (in Azure, not in the code)
 

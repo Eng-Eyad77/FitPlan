@@ -132,11 +132,13 @@ class _ExercisePickerScreenState extends ConsumerState<ExercisePickerScreen> {
 
     final plan = await addExerciseToPlan(context, ref, exercise);
     if (plan == null || !mounted) return;
+    // the message outlives this screen, so its button can't use this screen's context
+    final router = GoRouter.of(context);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(l10n.addedTo(plan.name)),
-        action: SnackBarAction(label: l10n.open, onPressed: () => context.push(Routes.planDetail(plan.id))),
+        action: SnackBarAction(label: l10n.open, onPressed: () => router.push(Routes.planDetail(plan.id))),
       ));
   }
 
