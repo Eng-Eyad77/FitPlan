@@ -296,6 +296,12 @@ abstract class AppLocalizations {
   /// **'The server is starting up. Try again in a moment.'**
   String get errServerStarting;
 
+  /// No description provided for @connectingToServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the server. This can take up to a minute.'**
+  String get connectingToServer;
+
   /// No description provided for @errSomethingWrong.
   ///
   /// In en, this message translates to:

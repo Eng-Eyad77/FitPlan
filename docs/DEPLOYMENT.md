@@ -19,7 +19,7 @@ Subscription: Azure for Students. Region: UAE North.
 | Database | `FitPlanDb-dev`, free offer | `FitPlanDb`, Basic (5 DTU, 2 GB) since 2026-12-05 |
 | Deploy identity | `fitplan-gh-dev` | `fitplan-gh-prod` |
 
-Dev is serverless and pauses when idle or when the monthly free limit is used up. Production moved to Basic (about $6.46 a month) before the App Store submission, so it never sleeps and has no monthly quota. Its limit is the 2 GB size.
+Dev is serverless and pauses when idle or when the monthly free limit is used up. Production moved to Basic (about $6.46 a month) before the App Store submission, so it never sleeps and has no monthly quota. Because it never sleeps, the Production API drops a stuck database login after 10 seconds and tries again; the other environments wait 60 seconds for a paused database. Its limit is the 2 GB size.
 
 ## Settings (in Azure, not in the code)
 

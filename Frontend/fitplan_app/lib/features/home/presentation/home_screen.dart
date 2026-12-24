@@ -16,6 +16,7 @@ import '../../session/application/active_session_controller.dart';
 import '../../session/presentation/start_workout.dart';
 import '../../session/presentation/widgets/elapsed_clock.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/feedback.dart';
 import '../../../shared/widgets/language_toggle.dart';
 
 /// Home: greeting, this week, what to do next and the last workout.
@@ -81,15 +82,27 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// One "Try again" reloads everything on Home, since one lost connection fails all of it.
+void _reload(WidgetRef ref) {
+  ref.invalidate(activeSessionControllerProvider);
+  ref.invalidate(plansControllerProvider);
+  ref.invalidate(historyControllerProvider(HistoryRange.all));
+  ref.invalidate(profileControllerProvider);
+}
+
 /// The main action of the day: resume the running workout, start a plan, or make the first plan.
 class _UpNextCard extends ConsumerWidget {
   const _UpNextCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final active = ref.watch(activeSessionControllerProvider).value;
+    final session = ref.watch(activeSessionControllerProvider);
+    final active = session.value;
     final plans = ref.watch(plansControllerProvider);
     final plan = plans.value?.where((p) => p.exerciseCount > 0).firstOrNull;
+    // not `when`: it shows the spinner, not the error, while Riverpod retries on its own
+    final failed = !plans.hasValue && plans.hasError;
+    final loading = !failed && (!plans.hasValue || (!session.hasValue && !session.hasError));
 
     final Widget content;
     if (active != null) {
@@ -121,6 +134,13 @@ class _UpNextCard extends ConsumerWidget {
             label: Text(l10n.resumeWorkout),
           ),
         ],
+      );
+    } else if (loading) {
+      content = const SizedBox(height: 180, child: Center(child: CircularProgressIndicator()));
+    } else if (failed) {
+      content = LoadError(
+        message: errorMessage(plans.error!, l10n.couldNotLoadPlans),
+        onRetry: () => _reload(ref),
       );
     } else if (plan != null) {
       content = Column(
@@ -193,7 +213,7 @@ class _UpNextCard extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.xl),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
-                child: KeyedSubtree(key: ValueKey(active?.id ?? plan?.id), child: content),
+                child: KeyedSubtree(key: ValueKey(active?.id ?? (plan?.id, loading, failed)), child: content),
               ),
             ),
             // the signature gradient strip along the bottom edge
@@ -214,7 +234,8 @@ class _WeekCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sessions = ref.watch(historyControllerProvider(HistoryRange.all)).value?.items ?? const [];
+    final history = ref.watch(historyControllerProvider(HistoryRange.all));
+    final sessions = history.value?.items ?? const [];
     final localizations = MaterialLocalizations.of(context);
     final firstDay = weekStartOf(context);
 
@@ -239,23 +260,32 @@ class _WeekCard extends ConsumerWidget {
             children: [
               Text(l10n.thisWeek, style: AppText.heading),
               const Spacer(),
-              Text(
-                goal != null
-                    ? total >= goal
-                        ? l10n.weekGoalMet(total)
-                        : l10n.weekOfGoal(total, goal)
-                    : total == 0
-                        ? l10n.noWorkoutsYet
-                        : l10n.workoutCount(total),
-                style: AppText.secondary.copyWith(
-                  color: total == 0 && goal == null ? AppColors.textTertiary : AppColors.accent,
-                ),
-              ),
+              if (history.hasValue)
+                Text(
+                  goal != null
+                      ? total >= goal
+                          ? l10n.weekGoalMet(total)
+                          : l10n.weekOfGoal(total, goal)
+                      : total == 0
+                          ? l10n.noWorkoutsYet
+                          : l10n.workoutCount(total),
+                  style: AppText.secondary.copyWith(
+                    color: total == 0 && goal == null ? AppColors.textTertiary : AppColors.accent,
+                  ),
+                )
+              else if (history.hasError)
+                TextButton(onPressed: () => _reload(ref), child: Text(l10n.tryAgain))
+              else
+                const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
           Semantics(
-            label: l10n.trainedDaysSemantics(trainedDays),
+            label: history.hasValue
+                ? l10n.trainedDaysSemantics(trainedDays)
+                : history.hasError
+                    ? l10n.couldNotLoadHistory
+                    : null,
             excludeSemantics: true,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

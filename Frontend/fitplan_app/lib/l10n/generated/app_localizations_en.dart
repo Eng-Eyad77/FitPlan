@@ -127,6 +127,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server is starting up. Try again in a moment.';
 
   @override
+  String get connectingToServer =>
+      'Connecting to the server. This can take up to a minute.';
+
+  @override
   String get errSomethingWrong => 'Something went wrong.';
 
   @override

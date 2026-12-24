@@ -17,8 +17,10 @@ namespace FitPlan.Api.Tests;
 // No database is opened here. A real paused database is only checked on Dev.
 public class DatabaseUnavailableTests
 {
-    [Fact]
-    public void Retry_is_enabled_for_the_API_database()
+    [Theory]
+    [InlineData("Development", DatabaseExtensions.MinConnectTimeoutSeconds)] // must outlast a database resume
+    [InlineData("Production", DatabaseExtensions.ProductionConnectTimeoutSeconds)] // never pauses: retry a stuck login soon
+    public void Retry_is_enabled_for_the_API_database(string environment, int connectTimeout)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -28,15 +30,32 @@ public class DatabaseUnavailableTests
             .Build();
 
         var services = new ServiceCollection();
-        services.AddDatabase(configuration, new HostingEnvironment { EnvironmentName = "Production" });
+        services.AddDatabase(configuration, new HostingEnvironment { EnvironmentName = environment });
         using var provider = services.BuildServiceProvider();
         using var context = provider.GetRequiredService<FitPlanDbContext>();
 
         Assert.True(context.Database.CreateExecutionStrategy().RetriesOnFailure);
 
-        // the login itself must outlast a database resume, which SqlClient's default 15 s doesn't
         var used = new SqlConnectionStringBuilder(context.Database.GetConnectionString());
-        Assert.Equal(DatabaseExtensions.MinConnectTimeoutSeconds, used.ConnectTimeout);
+        Assert.Equal(connectTimeout, used.ConnectTimeout);
+    }
+
+    // A real login timeout, so the test fails if SqlClient ever changes the text we look for.
+    [Fact]
+    public async Task A_login_timeout_is_told_apart_from_a_command_timeout()
+    {
+        // accepts the connection and never answers
+        using var silent = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        silent.Start();
+        var port = ((System.Net.IPEndPoint)silent.LocalEndpoint).Port;
+        await using var connection = new SqlConnection(
+            $"Server=tcp:127.0.0.1,{port};Database=x;User ID=x;Password=x;Connect Timeout=1;Encrypt=False;Pooling=False");
+
+        var error = await Assert.ThrowsAsync<SqlException>(() => connection.OpenAsync());
+
+        Assert.Equal(-2, error.Number);
+        Assert.True(ConnectTimeoutRetryingStrategy.IsConnectTimeout(error.Message), error.Message);
+        Assert.False(ConnectTimeoutRetryingStrategy.IsConnectTimeout("Execution Timeout Expired.  The timeout period elapsed"));
     }
 
     [Theory]
