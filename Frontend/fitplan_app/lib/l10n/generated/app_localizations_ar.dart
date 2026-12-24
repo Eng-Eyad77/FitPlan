@@ -114,6 +114,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errServerStarting => 'السيرفر يشتغل الحين. جرّب بعد شوي.';
 
   @override
+  String get connectingToServer => 'نتصل بالسيرفر. ممكن ياخذ لين دقيقة.';
+
+  @override
   String get errSomethingWrong => 'صار خطأ.';
 
   @override

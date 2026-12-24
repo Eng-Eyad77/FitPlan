@@ -112,6 +112,15 @@ DioException _wrap(DioException error, ApiException apiError) => DioException(
       error: apiError,
     );
 
+/// How often a failed load is tried again by itself before the screen shows the error and "Try again".
+/// Riverpod's own rule is 10 times, which looks like loading forever. A timeout already waited long
+/// enough, so it isn't repeated.
+Duration? retryLoad(int retryCount, Object error) {
+  if (error is Error || retryCount >= 2) return null;
+  if (error is ApiException && error.code == ApiException.timeout) return null;
+  return Duration(milliseconds: 500 * (retryCount + 1));
+}
+
 const connectTimeout = Duration(seconds: 15);
 const receiveTimeout = Duration(seconds: 90);
 

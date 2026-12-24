@@ -33,6 +33,7 @@
   "errTimeout": "The server took too long to answer. Try again in a moment.",
   "errNetwork": "Can't reach the server. Check your connection and try again.",
   "errServerStarting": "The server is starting up. Try again in a moment.",
+  "connectingToServer": "Connecting to the server. This can take up to a minute.",
   "errSomethingWrong": "Something went wrong.",
   "errGeneric": "Something went wrong. Please try again.",
   "tryAgain": "Try again",

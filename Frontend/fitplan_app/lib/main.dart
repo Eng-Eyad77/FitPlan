@@ -6,6 +6,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'app/app.dart';
 import 'core/config/env.dart';
+import 'core/network/api_client.dart';
 import 'l10n/l10n.dart';
 
 Future<void> main() async {
@@ -21,6 +22,7 @@ Future<void> main() async {
   );
   void start() => runApp(
     ProviderScope(
+      retry: retryLoad,
       overrides: [initialLanguageProvider.overrideWithValue(language)],
       child: const FitPlanApp(),
     ),

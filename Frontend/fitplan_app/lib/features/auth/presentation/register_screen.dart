@@ -186,6 +186,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           const SizedBox(height: AppSpacing.lg),
         ],
         LoadingButton(label: l10n.createAccount, loading: _loading, onPressed: _continue),
+        if (_loading) const SlowServerNote(),
       ];
 
   List<Widget> _codeStep() => [
@@ -202,6 +203,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           const SizedBox(height: AppSpacing.lg),
         ],
         LoadingButton(label: l10n.confirm, loading: _loading, onPressed: _submit),
+        if (_loading) const SlowServerNote(),
       ];
 
   @override

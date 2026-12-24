@@ -106,6 +106,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           const SizedBox(height: AppSpacing.lg),
         ],
         LoadingButton(label: l10n.sendCode, loading: _loading, onPressed: _sendCode),
+        if (_loading) const SlowServerNote(),
       ];
 
   List<Widget> _codeStep() => [
@@ -128,6 +129,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           const SizedBox(height: AppSpacing.lg),
         ],
         LoadingButton(label: l10n.confirm, loading: _loading, onPressed: _checkCode),
+        if (_loading) const SlowServerNote(),
       ];
 
   List<Widget> _passwordStep() => [
@@ -155,6 +157,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           const SizedBox(height: AppSpacing.lg),
         ],
         LoadingButton(label: l10n.resetPassword, loading: _loading, onPressed: _submit),
+        if (_loading) const SlowServerNote(),
       ];
 
   @override

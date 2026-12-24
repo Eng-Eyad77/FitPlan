@@ -94,6 +94,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: AppSpacing.lg),
               ],
               LoadingButton(label: l10n.logIn, loading: _loading, onPressed: _submit),
+              if (_loading) const SlowServerNote(),
             ],
           ),
         ),
