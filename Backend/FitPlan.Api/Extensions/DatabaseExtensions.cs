@@ -16,14 +16,15 @@ public static class DatabaseExtensions
         IConfiguration configuration,
         IHostEnvironment environment)
     {
-        var connectionString = WithWakeUpTime(configuration.GetConnectionString("FitPlanDb"));
+        var connectionString = configuration.GetConnectionString("FitPlanDb");
+        connectionString = environment.IsProduction()
+            ? WithConnectTimeout(connectionString, ProductionConnectTimeoutSeconds)
+            : WithWakeUpTime(connectionString);
         EnsureDevUsesDevDatabase(environment, connectionString);
 
         services.AddDbContext<FitPlanDbContext>(options =>
-            options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure(
-                maxRetryCount: MaxRetryCount,
-                maxRetryDelay: MaxRetryDelay,
-                errorNumbersToAdd: null)));
+            options.UseSqlServer(connectionString, sql => sql.ExecutionStrategy(dependencies =>
+                new ConnectTimeoutRetryingStrategy(dependencies, MaxRetryCount, MaxRetryDelay))));
 
         return services;
     }
@@ -36,6 +37,9 @@ public static class DatabaseExtensions
     // A user-started transaction can't be retried this way, so the code must not open one
     // without going through Database.CreateExecutionStrategy().
     public const int MinConnectTimeoutSeconds = 60;
+    // Production is on Basic and never pauses, so a stuck login is dropped early and tried again.
+    // All 5 tries and the waits between them stay under the app's 90 s timeout.
+    public const int ProductionConnectTimeoutSeconds = 10;
     private const int MaxRetryCount = 4;
     private static readonly TimeSpan MaxRetryDelay = TimeSpan.FromSeconds(10);
 
@@ -55,6 +59,11 @@ public static class DatabaseExtensions
 
         return builder.ConnectionString;
     }
+
+    private static string? WithConnectTimeout(string? connectionString, int seconds) =>
+        string.IsNullOrWhiteSpace(connectionString)
+            ? connectionString
+            : new SqlConnectionStringBuilder(connectionString) { ConnectTimeout = seconds }.ConnectionString;
 
     // The Dev API must never reach Production, so it only starts against the Dev database.
     private static void EnsureDevUsesDevDatabase(IHostEnvironment environment, string? connectionString)
